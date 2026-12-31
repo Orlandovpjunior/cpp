@@ -11,7 +11,7 @@ int main() {
       [](const drogon::HttpRequestPtr &,
          std::function<void(const drogon::HttpResponsePtr &)> &&callback) {
           auto resp = drogon::HttpResponse::newHttpResponse(); // 200 por padrão
-          resp->setBody("ok");
+          resp->setBody("ok v2");
           callback(resp);
       },
       {drogon::Get});
