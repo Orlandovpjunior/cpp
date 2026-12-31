@@ -22,10 +22,31 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libjsoncpp-dev uuid-dev zlib1g-dev libssl-dev
+
+    - name: Cache Drogon
+      id: cache-drogon
+      uses: actions/cache@v4
+      with:
+        path: ~/drogon-install
+        key: drogon-1.9.12-${{ runner.os }}-${{ env.ImageOS }}
+
+    - name: Build Drogon
+      if: steps.cache-drogon.outputs.cache-hit != 'true'
+      run: |
+        git clone --depth 1 --branch v1.9.12 --recurse-submodules https://github.com/drogonframework/drogon ~/drogon-src
+        cmake -S ~/drogon-src -B ~/drogon-src/build -DCMAKE_BUILD_TYPE=Release -DBUILD_EXAMPLES=OFF -DCMAKE_INSTALL_PREFIX=$HOME/drogon-install
+        cmake --build ~/drogon-src/build -j$(nproc)
+        cmake --install ~/drogon-src/build
+
+
     - name: Configure CMake
       # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
       # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DCMAKE_PREFIX_PATH=$HOME/drogon-install
 
     - name: Build
       # Build your program with the given configuration
